@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hotel Desayunos — Control</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <span class="logo-icon">🍳</span>
+        <div>
+          <div class="logo-title">Hotel Control</div>
+          <div class="logo-sub">Gestión de Desayunos</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-tab="dashboard">
+          <span class="nav-icon">📊</span> Dashboard
+        </a>
+        <a href="#" class="nav-item" data-tab="desayunos">
+          <span class="nav-icon">🍽️</span> Desayunos
+        </a>
+        <a href="#" class="nav-item" data-tab="egresos">
+          <span class="nav-icon">💸</span> Egresos
+        </a>
+        <a href="#" class="nav-item" data-tab="reportes">
+          <span class="nav-icon">📁</span> Reportes
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="tarifa-badge">
+          <div class="tarifa-label">Tarifa por persona</div>
+          <div class="tarifa-valor" id="tarifaDisplay">₲ 25.000</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+      <!-- HEADER -->
+      <header class="topbar">
+        <div class="topbar-title" id="pageTitle">Dashboard</div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost" id="configBtn">⚙️ Configurar Tarifa</button>
+          <button class="btn btn-primary" id="exportBtn">📥 Exportar Excel</button>
+        </div>
+      </header>
+
+      <!-- TAB: DASHBOARD -->
+      <section class="tab-content active" id="tab-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card accent-blue">
+            <div class="stat-icon">🧑‍🍳</div>
+            <div class="stat-info">
+              <div class="stat-label">Total Adultos (mes)</div>
+              <div class="stat-value" id="stat-adultos">0</div>
+            </div>
+          </div>
+          <div class="stat-card accent-green">
+            <div class="stat-icon">👶</div>
+            <div class="stat-info">
+              <div class="stat-label">Total Infantes (mes)</div>
+              <div class="stat-value" id="stat-infantes">0</div>
+            </div>
+          </div>
+          <div class="stat-card accent-amber">
+            <div class="stat-icon">👥</div>
+            <div class="stat-info">
+              <div class="stat-label">Total Personas (mes)</div>
+              <div class="stat-value" id="stat-personas">0</div>
+            </div>
+          </div>
+          <div class="stat-card accent-red">
+            <div class="stat-icon">💰</div>
+            <div class="stat-info">
+              <div class="stat-label">A Pagar al Restaurante</div>
+              <div class="stat-value" id="stat-deuda">₲ 0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-row">
+          <div class="card">
+            <div class="card-header">
+              <h3>Últimos Registros</h3>
+              <div class="month-filter">
+                <label>Mes:</label>
+                <input type="month" id="dashMonth" />
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="dashTable">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Adultos</th>
+                    <th>Infantes</th>
+                    <th>Total Personas</th>
+                    <th>Monto (₲)</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="dashTableBody">
+                  <tr><td colspan="6" class="empty-row">No hay registros aún</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card narrow">
+            <div class="card-header"><h3>Resumen de Egresos</h3></div>
+            <div id="egresosResumen">
+              <div class="empty-state">Sin egresos registrados</div>
+            </div>
+            <div class="total-row" id="egresosTotal" style="display:none">
+              <span>Total Egresos</span>
+              <strong id="egresosSum">₲ 0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3>Balance Final del Mes</h3></div>
+          <div class="balance-grid">
+            <div class="balance-item">
+              <span class="balance-label">Monto Restaurante</span>
+              <span class="balance-val positive" id="balRestaurante">₲ 0</span>
+            </div>
+            <div class="balance-sep">−</div>
+            <div class="balance-item">
+              <span class="balance-label">Total Egresos</span>
+              <span class="balance-val negative" id="balEgresos">₲ 0</span>
+            </div>
+            <div class="balance-sep">=</div>
+            <div class="balance-item highlight">
+              <span class="balance-label">Saldo Neto a Pagar</span>
+              <span class="balance-val" id="balNeto">₲ 0</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: DESAYUNOS -->
+      <section class="tab-content" id="tab-desayunos">
+        <div class="dashboard-row">
+          <div class="card narrow">
+            <div class="card-header"><h3>Registrar Desayunos</h3></div>
+            <form class="form-stack" id="formDesayuno">
+              <div class="form-group">
+                <label>Fecha</label>
+                <input type="date" id="inFecha" required />
+              </div>
+              <div class="form-group">
+                <label>Adultos</label>
+                <input type="number" id="inAdultos" min="0" value="0" required />
+              </div>
+              <div class="form-group">
+                <label>Infantes</label>
+                <input type="number" id="inInfantes" min="0" value="0" required />
+              </div>
+              <div class="form-group">
+                <label>Notas (opcional)</label>
+                <input type="text" id="inNotas" placeholder="Ej: grupo tour, evento..." />
+              </div>
+              <div class="preview-calc" id="previewCalc">
+                <span>Monto estimado:</span>
+                <strong id="previewMonto">₲ 0</strong>
+              </div>
+              <button type="submit" class="btn btn-primary full-width">Guardar Registro</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Listado de Desayunos</h3>
+              <div class="filter-bar">
+                <input type="month" id="filtroMes" />
+                <select id="filtroTipo">
+                  <option value="todos">Todos</option>
+                  <option value="adultos">Solo Adultos</option>
+                  <option value="infantes">Solo Infantes</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="desayunosTable">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Adultos</th>
+                    <th>Infantes</th>
+                    <th>Total</th>
+                    <th>Monto (₲)</th>
+                    <th>Notas</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="desayunosBody">
+                  <tr><td colspan="7" class="empty-row">No hay registros</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-footer">
+              <div class="total-summary" id="totalDesayunos"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: EGRESOS -->
+      <section class="tab-content" id="tab-egresos">
+        <div class="dashboard-row">
+          <div class="card narrow">
+            <div class="card-header"><h3>Registrar Egreso</h3></div>
+            <form class="form-stack" id="formEgreso">
+              <div class="form-group">
+                <label>Fecha</label>
+                <input type="date" id="egFecha" required />
+              </div>
+              <div class="form-group">
+                <label>Concepto</label>
+                <input type="text" id="egConcepto" placeholder="Ej: Pago parcial, descuento..." required />
+              </div>
+              <div class="form-group">
+                <label>Monto (₲)</label>
+                <input type="number" id="egMonto" min="0" placeholder="0" required />
+              </div>
+              <div class="form-group">
+                <label>Categoría</label>
+                <select id="egCategoria">
+                  <option value="pago">Pago al restaurante</option>
+                  <option value="descuento">Descuento</option>
+                  <option value="ajuste">Ajuste</option>
+                  <option value="otro">Otro</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary full-width">Registrar Egreso</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Historial de Egresos</h3>
+              <input type="month" id="filtroEgresosMes" />
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="egresosTable">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Concepto</th>
+                    <th>Categoría</th>
+                    <th>Monto (₲)</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="egresosBody">
+                  <tr><td colspan="5" class="empty-row">No hay egresos</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-footer">
+              <div class="total-egreso-footer" id="totalEgresos"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: REPORTES -->
+      <section class="tab-content" id="tab-reportes">
+        <div class="card">
+          <div class="card-header"><h3>Generar Reporte</h3></div>
+          <div class="reporte-config">
+            <div class="form-group">
+              <label>Período</label>
+              <input type="month" id="reporteMes" />
+            </div>
+            <div class="form-group">
+              <label>Tipo de reporte</label>
+              <select id="reporteTipo">
+                <option value="completo">Completo (desayunos + egresos)</option>
+                <option value="desayunos">Solo desayunos</option>
+                <option value="egresos">Solo egresos</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="btnGenerarReporte">📊 Generar y Descargar Excel</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3>Vista Previa del Reporte</h3></div>
+          <div id="reportePreview">
+            <div class="empty-state">Seleccioná un período y generá el reporte</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL CONFIG TARIFA -->
+  <div class="modal-overlay" id="modalTarifa" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Configurar Tarifa</h3>
+        <button class="modal-close" id="closeTarifa">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Tarifa por persona (₲)</label>
+        <input type="number" id="inputTarifa" min="0" />
+      </div>
+      <div class="form-group">
+        <label>Nombre del Hotel</label>
+        <input type="text" id="inputHotel" placeholder="Mi Hotel" />
+      </div>
+      <button class="btn btn-primary full-width" id="saveTarifa">Guardar</button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
